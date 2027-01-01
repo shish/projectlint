@@ -36,6 +36,6 @@ Error: OtherProject: /home/user/Projects/OtherProject/composer.json:require-dev.
 ## Test
 
 ```
-mypy projectlint
+ty check projectlint
 ruff check projectlint
 ```

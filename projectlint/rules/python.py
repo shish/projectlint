@@ -54,11 +54,11 @@ class PyProject(FileRule):
                 position="project.optional-dependencies.dev",
             )
 
-        # check that dependency-groups.dev contains pytest, black, and mypy
+        # check that dependency-groups.dev contains pytest, ruff, and ty
         dev_deps = data.get("dependency-groups", {}).get("dev", [])
         expected_deps = [
             ["pytest"],
-            ["ruff"],
+            ["ruff", "black"],
             ["mypy", "ty"],
         ]
         for tool_choices in expected_deps:

@@ -65,7 +65,7 @@ class BaseVersionsMatrix(FileRule):
     """
 
     NAME: str
-    VERSIONS: Versions
+    VERSIONS: type[Versions]
     RELEVANT_PATTERNS = [".github/workflows/*.yml"]
 
     def check_file(self, file: Path) -> t.Iterator[ProjectInfo]:
