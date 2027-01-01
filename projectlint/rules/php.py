@@ -137,9 +137,8 @@ class PHPComposerLock(FileRule):
     def check_file(self, file: Path) -> t.Iterator[ProjectInfo]:
         # if composer.lock is in .gitignore, skip the check
         gitignore = file.parent / ".gitignore"
-        if gitignore.exists():
-            if "composer.lock" in gitignore.read_text():
-                return
+        if gitignore.exists() and "composer.lock" in gitignore.read_text():
+            return
 
         # check that composer.lock is up to date with composer.json
         json_modified = file.with_suffix(".json").stat().st_mtime

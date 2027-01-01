@@ -13,7 +13,7 @@ class BaseDependabotRule(Rule):
 
     # Subclasses should override these
     PACKAGE_ECOSYSTEM: str = ""  # e.g., "github-actions", "composer", "npm"
-    TRIGGER_PATTERNS: t.List[str] = []  # Files that trigger this rule, e.g., ["composer.json"]
+    TRIGGER_PATTERNS: list[str] = []  # Files that trigger this rule, e.g., ["composer.json"]
     SCHEDULE_INTERVAL: str = "monthly"  # Update interval
     FORCE_ROOT_DIRECTORY: bool = False  # If True, always use "/" regardless of trigger file location
 
@@ -24,7 +24,7 @@ class BaseDependabotRule(Rule):
             # and self.project.path.joinpath(".github", "dependabot.yml").exists()
         )
 
-    def _get_expected_directories(self) -> t.Set[str]:
+    def _get_expected_directories(self) -> set[str]:
         """Get the set of directories that should be monitored based on trigger files"""
         # Some ecosystems (like github-actions) always monitor root regardless of file location
         if self.FORCE_ROOT_DIRECTORY:
@@ -147,7 +147,7 @@ class BaseDependabotRule(Rule):
                 f"dependabot.yml is not valid YAML: {e}",
                 file=dependabot_file,
             )
-        except Exception as e:
+        except (OSError, TypeError, ValueError) as e:
             log.warning(f"Error checking dependabot.yml: {e}")
 
 

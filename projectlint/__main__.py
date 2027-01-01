@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 
-# ruff: noqa: F403
-#
 import argparse
 import cProfile
 import fnmatch
@@ -28,7 +26,7 @@ from .rules.rust import *
 log = logging.getLogger(__name__)
 
 
-def matches_baseline(msg: str, baseline_patterns: t.List[str]) -> bool:
+def matches_baseline(msg: str, baseline_patterns: list[str]) -> bool:
     """Check if a message matches any baseline pattern using glob matching.
 
     Args:
@@ -44,11 +42,11 @@ def matches_baseline(msg: str, baseline_patterns: t.List[str]) -> bool:
     return False
 
 
-def get_subclasses(cls: t.Type[t.Any]) -> t.List[t.Type[t.Any]]:
+def get_subclasses(cls: type[t.Any]) -> list[type[t.Any]]:
     return cls.__subclasses__() + [g for s in cls.__subclasses__() for g in get_subclasses(s)]
 
 
-def get_rules() -> t.List[t.Type[Rule]]:
+def get_rules() -> list[type[Rule]]:
     return [r for r in get_subclasses(Rule) if not inspect.isabstract(r)]
 
 
@@ -128,7 +126,7 @@ def run_normal(args: argparse.Namespace, profile_mode: bool = False) -> int:
             config = yaml.safe_load(args.config.read_text())
 
     with timed_section("get_rules"):
-        rule_subclasses: t.List[t.Type[Rule]] = get_rules()
+        rule_subclasses: list[type[Rule]] = get_rules()
 
     fail = False
     baseline_issues = list(config.get("baseline", []))
@@ -143,7 +141,7 @@ def run_normal(args: argparse.Namespace, profile_mode: bool = False) -> int:
             project = Project(project_path, config.get("ignore_paths"))
 
         with timed_section(f"instantiate_rules_{project_name}"):
-            rules: t.List[Rule] = []
+            rules: list[Rule] = []
             for r in rule_subclasses:
                 rule_start = time.time()
                 log.debug(f"Instantiating {r.__name__} for {project_name}...")

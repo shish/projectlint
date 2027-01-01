@@ -10,10 +10,10 @@ log = logging.getLogger(__name__)
 
 
 class Project:
-    def __init__(self, path: Path, ignore_paths: t.Optional[t.List[str]] = None):
+    def __init__(self, path: Path, ignore_paths: list[str] | None = None):
         self.path = path
         self.ignore_paths = ignore_paths or []
-        self._file_cache: t.List[Path] = []
+        self._file_cache: list[Path] = []
         self._build_file_cache()
 
     def _build_file_cache(self) -> None:
@@ -40,8 +40,8 @@ class ProjectInfo:
     def __init__(
         self,
         message: str,
-        file: t.Optional[Path] = None,
-        position: t.Optional[str | t.Tuple[int, int]] = None,
+        file: Path | None = None,
+        position: str | tuple[int, int] | None = None,
     ):
         self.message = message
         self.file = file
@@ -58,7 +58,7 @@ class GithubWorkflow:
     def __init__(self, path: Path):
         self.path = path
 
-    def load(self) -> t.Dict:
+    def load(self) -> dict:
         with self.path.open() as f:
             return yaml.safe_load(f)
 
@@ -102,9 +102,9 @@ class FileRule(Rule):
 
 
 class Versions:
-    DEPRECATED: t.List[str]
-    STABLE: t.List[str]
-    UNSTABLE: t.List[str]
+    DEPRECATED: list[str]
+    STABLE: list[str]
+    UNSTABLE: list[str]
 
 
 def satisfies_constraint(actual: str, required: str, exact_match: bool = False) -> bool:
@@ -163,8 +163,5 @@ def satisfies_constraint(actual: str, required: str, exact_match: bool = False) 
 
     # Check if actual version starts with required (for simple version prefixes)
     # e.g., "1.94.2" starts with "1.94"
-    if actual.startswith(required):
-        return True
-
     # If we can't parse or they're different constraint types, fall back to string comparison
-    return False
+    return actual.startswith(required)

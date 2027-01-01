@@ -33,12 +33,11 @@ class On(FileRule):
             log.debug("on is a list, converting to dict")
             on = {x.strip(): {} for x in on}
         log.debug(f"on: {on}")
-        if "push" in on and "pull_request" in on:
-            if (not on["push"]) or ("branches" not in on["push"]):
-                yield ProjectError(
-                    "If an action is triggered by both push and pull_request, it should have a 'branches' filter to avoid running twice",
-                    file=wf.path,
-                )
+        if "push" in on and "pull_request" in on and (not on["push"] or "branches" not in on["push"]):
+            yield ProjectError(
+                "If an action is triggered by both push and pull_request, it should have a 'branches' filter to avoid running twice",
+                file=wf.path,
+            )
 
 
 class RunsOn(FileRule):
@@ -175,8 +174,8 @@ class VendoredPHPTools(Rule):
 
             tool_used = False
             for data in workflow_data:
-                for job_name, job in data.get("jobs", {}).items():
-                    for step_n, step in enumerate(job.get("steps", [])):
+                for job in data.get("jobs", {}).values():
+                    for step in job.get("steps", []):
                         if "run" in step:
                             for binary in binaries:
                                 if binary in step["run"]:
