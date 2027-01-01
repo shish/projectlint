@@ -36,6 +36,5 @@ Error: OtherProject: /home/user/Projects/OtherProject/composer.json:require-dev.
 ## Test
 
 ```
-ty check projectlint
-ruff check projectlint
+uv run pytest  # includes type checking and linting
 ```

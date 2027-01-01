@@ -176,7 +176,7 @@ class DependabotNpm(BaseDependabotRule):
 class DependabotPip(BaseDependabotRule):
     """Check that dependabot monitors Python pip dependencies"""
 
-    PACKAGE_ECOSYSTEM = "pip"
+    PACKAGE_ECOSYSTEM = "uv"
     TRIGGER_PATTERNS = ["requirements.txt", "requirements*.txt", "pyproject.toml"]
 
 

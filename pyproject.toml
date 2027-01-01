@@ -22,21 +22,18 @@ dev = [
 [tool.setuptools]
 py-modules = ["projectlint"]
 
-[tool.pytest.ini_options]
-addopts = "--cov --cov-report term-missing --cov-fail-under 10 --ty --ruff --ruff-format"
+[tool.pytest]
+addopts = ["--cov", "--cov-report", "term-missing", "--cov-fail-under", "10", "--ty", "--ruff", "--ruff-format"]
 pythonpath = ["."]
 
-[tool.isort]
-profile = "black"
-
+[tool.coverage.run]
+source = ["projectlint"]
+ 
 [tool.ruff]
 line-length = 120
 
 [tool.ruff.lint]
 ignore = ["RUF012"]
-
-[tool.coverage.run]
-source = ["projectlint"]
-
+ 
 [tool.ty.src]
 include = ["projectlint/"]

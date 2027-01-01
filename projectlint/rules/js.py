@@ -11,6 +11,37 @@ class NodeVersions(Versions):
     UNSTABLE = ["25"]
 
 
+class NpmCheckScript(FileRule):
+    RELEVANT_PATTERNS = ["package.json"]
+    CHECKS = {
+        "test": ("test", "unit", "test:unit"),
+        "type check": ("typecheck", "type-check", "check-types"),
+        "lint": ("lint",),
+        "format": ("format:check", "format", "prettier:check"),
+    }
+
+    def check_file(self, file: Path) -> t.Iterator[ProjectInfo]:
+        data = json.load(file.open())
+        scripts = data.get("scripts", {})
+        check_script = scripts.get("check")
+
+        if not isinstance(check_script, str):
+            yield ProjectWarning(
+                "scripts.check should run test, type check, lint, and format checks",
+                file=file,
+                position="scripts.check",
+            )
+            return
+
+        for label, names in self.CHECKS.items():
+            if not any(f"npm run {name}" in check_script for name in names):
+                yield ProjectWarning(
+                    f"scripts.check should run the {label} script",
+                    file=file,
+                    position="scripts.check",
+                )
+
+
 class PrettierConfig(FileRule):
     RELEVANT_PATTERNS = ["package.json"]
     EXPECTED_CONFIG = {

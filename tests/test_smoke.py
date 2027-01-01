@@ -1,5 +1,10 @@
+import json
+from pathlib import Path
+
 from projectlint.__main__ import get_rules, matches_baseline
-from projectlint.common import satisfies_constraint
+from projectlint.common import Project, satisfies_constraint
+from projectlint.rules.js import NpmCheckScript
+from projectlint.rules.python import PyProject, RequirementsTxt
 
 
 def test_version_constraint_comparison() -> None:
@@ -10,3 +15,82 @@ def test_version_constraint_comparison() -> None:
 def test_rule_registration_and_baseline_matching() -> None:
     assert any(rule.__name__ == "PyProject" for rule in get_rules())
     assert matches_baseline("Error: example: issue", ["Error: *"])
+
+
+def test_requirements_txt_is_discouraged(tmp_path: Path) -> None:
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("pytest\n")
+
+    messages = [info.message for info in RequirementsTxt(Project(tmp_path)).check()]
+
+    assert messages == ["requirements.txt is deprecated, use pyproject.toml"]
+
+
+def test_python_checks_require_pytest_plugins_and_options(tmp_path: Path) -> None:
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(
+        """
+[project]
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+"""
+    )
+
+    messages = [info.message for info in PyProject(Project(tmp_path)).check()]
+
+    assert any("pytest-ruff" in message for message in messages)
+    assert any("pytest-ty" in message for message in messages)
+    assert any("pytest-cov" in message for message in messages)
+    assert any("--cov" in message for message in messages)
+    assert any("--ty" in message for message in messages)
+
+
+def test_python_checks_accept_list_pytest_options(tmp_path: Path) -> None:
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(
+        """
+[project]
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "ty", "pytest-ruff", "pytest-ty"]
+
+[tool.pytest]
+addopts = ["--cov", "--ty", "--ruff", "--ruff-format"]
+"""
+    )
+
+    messages = [info.message for info in PyProject(Project(tmp_path)).check()]
+
+    assert not any("addopts" in message for message in messages)
+
+
+def test_python_checks_prefer_native_pytest_config(tmp_path: Path) -> None:
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(
+        """
+[project]
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "ruff", "ty", "pytest-ruff", "pytest-ty"]
+
+[tool.pytest.ini_options]
+addopts = "--cov --ty --ruff --ruff-format"
+"""
+    )
+
+    messages = [info.message for info in PyProject(Project(tmp_path)).check()]
+
+    assert messages == ["tool.pytest.ini_options is deprecated, use tool.pytest"]
+
+
+def test_javascript_check_script_runs_all_check_categories(tmp_path: Path) -> None:
+    package_json = tmp_path / "package.json"
+    package_json.write_text(
+        json.dumps({"scripts": {"check": "npm run test && npm run typecheck && npm run lint && npm run format:check"}})
+    )
+
+    assert list(NpmCheckScript(Project(tmp_path)).check()) == []

@@ -33,6 +33,13 @@ class SetupPy(FileRule):
         yield ProjectWarning("setup.py is deprecated, use pyproject.toml", file=file)
 
 
+class RequirementsTxt(FileRule):
+    RELEVANT_PATTERNS = ["requirements.txt"]
+
+    def check_file(self, file: Path) -> t.Iterator[ProjectInfo]:
+        yield ProjectWarning("requirements.txt is deprecated, use pyproject.toml", file=file)
+
+
 class PyProject(FileRule):
     RELEVANT_PATTERNS = ["pyproject.toml"]
 
@@ -54,19 +61,42 @@ class PyProject(FileRule):
                 position="project.optional-dependencies.dev",
             )
 
-        # check that dependency-groups.dev contains pytest, ruff, and ty
+        # check that dependency-groups.dev contains the tools run by pytest
         dev_deps = data.get("dependency-groups", {}).get("dev", [])
-        expected_deps = [
-            ["pytest"],
-            ["ruff", "black"],
-            ["mypy", "ty"],
-        ]
-        for tool_choices in expected_deps:
-            if not any(any(d.startswith(dep) for d in dev_deps) for dep in tool_choices):
+        for dependency in ["pytest", "pytest-cov", "ruff", "ty", "pytest-ruff", "pytest-ty"]:
+            if not any(
+                d == dependency
+                or d.startswith(f"{dependency}[")
+                or any(d.startswith(f"{dependency}{separator}") for separator in "<>=!~")
+                for d in dev_deps
+            ):
                 yield ProjectWarning(
-                    f"dependency-groups.dev should contain one of {tool_choices}",
+                    f"dependency-groups.dev should contain {dependency}",
                     file=file,
                     position="dependency-groups.dev",
+                )
+
+        pytest_config = data.get("tool", {}).get("pytest", {})
+        if "ini_options" in pytest_config:
+            yield ProjectWarning(
+                "tool.pytest.ini_options is deprecated, use tool.pytest",
+                file=file,
+                position="tool.pytest.ini_options",
+            )
+
+        addopts_value = pytest_config.get("addopts", pytest_config.get("ini_options", {}).get("addopts", ""))
+        if isinstance(addopts_value, str):
+            addopts = addopts_value.split()
+        elif isinstance(addopts_value, list) and all(isinstance(option, str) for option in addopts_value):
+            addopts = addopts_value
+        else:
+            addopts = []
+        for option in ["--cov", "--ty", "--ruff", "--ruff-format"]:
+            if option not in addopts:
+                yield ProjectWarning(
+                    f"tool.pytest.ini_options.addopts should contain {option}",
+                    file=file,
+                    position="tool.pytest.ini_options.addopts",
                 )
 
 
