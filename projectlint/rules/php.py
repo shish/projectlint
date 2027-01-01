@@ -105,7 +105,7 @@ class PHPComposerDeps(FileRule):
 
         else:
             for tool, stables, config in [
-                ("phpunit/phpunit", ["^11.5", "^12.1", "^13.4"], "phpunit.dist.xml"),
+                ("phpunit/phpunit", "^13.4", "phpunit.dist.xml"),
                 ("phpstan/phpstan", "^2.1", "phpstan.dist.neon"),
                 ("friendsofphp/php-cs-fixer", "^3.89", ".php-cs-fixer.dist.php"),
             ]:
