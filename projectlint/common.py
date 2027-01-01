@@ -73,7 +73,7 @@ class Rule(abc.ABC):
     @abc.abstractmethod
     def check(self) -> t.Iterable[ProjectInfo]: ...
 
-    def find_files(self, pattern: str) -> t.Iterable[Path]:
+    def find_files(self, pattern: str) -> list[Path]:
         """Find files matching a pattern using the pre-built cache"""
         # Filter cached files by pattern
         return [p for p in self.project._file_cache if p.match(pattern)]
