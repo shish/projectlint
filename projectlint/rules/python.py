@@ -22,8 +22,8 @@ class PythonVersions(Versions):
         "3.11",
         "3.12",
     ]
-    STABLE = ["3.13", "3.14"]
-    UNSTABLE = ["3.15"]
+    STABLE = ["3.13", "3.14", "3.15"]
+    UNSTABLE = []
 
 
 class SetupPy(FileRule):

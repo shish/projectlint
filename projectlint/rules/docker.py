@@ -7,7 +7,7 @@ from ..common import FileRule, ProjectError, ProjectInfo, satisfies_constraint
 class DockerBaseImages(FileRule):
     RELEVANT_PATTERNS = ["Dockerfile"]
     EXPECTED_IMAGES = {
-        "debian": ["trixie", "stable", "stable-slim"],  # stable, testing
+        "debian": ["forky", "trixie", "stable", "stable-slim"],  # stable, testing
         "ubuntu": ["24.04", "noble"],
     }
     # Images that use named versions (must be exact match)
@@ -24,6 +24,8 @@ class DockerBaseImages(FileRule):
                 internal_tags.append(line.split(" ")[3].strip())
 
             if ":" not in image:
+                if image == "scratch":
+                    continue
                 if image in internal_tags:
                     continue
                 yield ProjectError(

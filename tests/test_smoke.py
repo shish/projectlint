@@ -1,8 +1,11 @@
 import json
+import subprocess
 from pathlib import Path
 
 from projectlint.__main__ import get_rules, matches_baseline
 from projectlint.common import Project, satisfies_constraint
+from projectlint.rules.dependabot import DependabotPip
+from projectlint.rules.docker import DockerBaseImages
 from projectlint.rules.js import NpmCheckScript
 from projectlint.rules.python import PyProject, RequirementsTxt
 
@@ -24,6 +27,36 @@ def test_requirements_txt_is_discouraged(tmp_path: Path) -> None:
     messages = [info.message for info in RequirementsTxt(Project(tmp_path)).check()]
 
     assert messages == ["requirements.txt is deprecated, use pyproject.toml"]
+
+
+def test_docker_scratch_does_not_need_a_tag(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text("FROM scratch\n")
+
+    assert list(DockerBaseImages(Project(tmp_path)).check()) == []
+
+
+def test_docker_debian_forky_is_supported(tmp_path: Path) -> None:
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text("FROM debian:forky\n")
+
+    assert list(DockerBaseImages(Project(tmp_path)).check()) == []
+
+
+def test_dependabot_only_applies_to_github_repositories(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = 'example'\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "remote", "add", "origin", "https://gitlab.com/example/project"], cwd=tmp_path, check=True)
+
+    assert not DependabotPip(Project(tmp_path)).active()
+
+    subprocess.run(
+        ["git", "remote", "set-url", "origin", "https://github.com/example/project"],
+        cwd=tmp_path,
+        check=True,
+    )
+
+    assert DependabotPip(Project(tmp_path)).active()
 
 
 def test_python_checks_require_pytest_plugins_and_options(tmp_path: Path) -> None:
@@ -92,5 +125,12 @@ def test_javascript_check_script_runs_all_check_categories(tmp_path: Path) -> No
     package_json.write_text(
         json.dumps({"scripts": {"check": "npm run test && npm run typecheck && npm run lint && npm run format:check"}})
     )
+
+    assert list(NpmCheckScript(Project(tmp_path)).check()) == []
+
+
+def test_javascript_check_script_recognizes_direct_tools(tmp_path: Path) -> None:
+    package_json = tmp_path / "package.json"
+    package_json.write_text(json.dumps({"scripts": {"check": "npx biome ci . && npx tsc --noEmit && npm run test"}}))
 
     assert list(NpmCheckScript(Project(tmp_path)).check()) == []

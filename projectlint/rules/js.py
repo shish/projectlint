@@ -14,10 +14,43 @@ class NodeVersions(Versions):
 class NpmCheckScript(FileRule):
     RELEVANT_PATTERNS = ["package.json"]
     CHECKS = {
-        "test": ("test", "unit", "test:unit"),
-        "type check": ("typecheck", "type-check", "check-types"),
-        "lint": ("lint",),
-        "format": ("format:check", "format", "prettier:check"),
+        "test": (
+            "npm run test",
+            "npm run unit",
+            "npm run test:unit",
+            "npm test",
+            "npx vitest",
+            "vitest",
+            "npx jest",
+            "jest",
+            "node --test",
+        ),
+        "type check": (
+            "npm run typecheck",
+            "npm run type-check",
+            "npm run check-types",
+            "tsc ",
+            "tsc --",
+            "vue-tsc",
+            "tsgo",
+        ),
+        "lint": (
+            "npm run lint",
+            "eslint",
+            "biome lint",
+            "biome check",
+            "biome ci",
+            "oxlint",
+        ),
+        "format": (
+            "npm run format:check",
+            "npm run format",
+            "npm run prettier:check",
+            "prettier",
+            "biome format",
+            "biome check",
+            "biome ci",
+        ),
     }
 
     def check_file(self, file: Path) -> t.Iterator[ProjectInfo]:
@@ -34,7 +67,7 @@ class NpmCheckScript(FileRule):
             return
 
         for label, names in self.CHECKS.items():
-            if not any(f"npm run {name}" in check_script for name in names):
+            if not any(name in check_script for name in names):
                 yield ProjectWarning(
                     f"scripts.check should run the {label} script",
                     file=file,

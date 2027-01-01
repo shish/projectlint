@@ -1,4 +1,5 @@
 import logging
+import subprocess
 import typing as t
 
 import yaml
@@ -18,11 +19,28 @@ class BaseDependabotRule(Rule):
     FORCE_ROOT_DIRECTORY: bool = False  # If True, always use "/" regardless of trigger file location
 
     def active(self) -> bool:
-        """Active if any trigger files exist"""
+        """Active for GitHub repositories that contain trigger files."""
         return (
-            len(self._get_expected_directories()) > 0
+            self._has_github_remote() and len(self._get_expected_directories()) > 0
             # and self.project.path.joinpath(".github", "dependabot.yml").exists()
         )
+
+    def _has_github_remote(self) -> bool:
+        try:
+            result = subprocess.run(
+                ["git", "remote", "-v"],
+                cwd=self.project.path,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+        except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+            return False
+
+        if result.returncode != 0:
+            return False
+        return any("github.com" in line.lower() for line in result.stdout.splitlines())
 
     def _get_expected_directories(self) -> set[str]:
         """Get the set of directories that should be monitored based on trigger files"""

@@ -10,7 +10,8 @@ class PHPVersions(Versions):
     DEPRECATED = ["7", "8.0", "8.1", "8.2", "8.3"]
     STABLE = ["8.4", "8.5"]
     UNSTABLE = []
-    PLATFORM = "8.4.0"
+    PLATFORM = "8.5.0"
+    PLATFORM_VERSIONS = ["8.5", "8.5.0"]
 
 
 class PHPComposerPlatform(FileRule):
@@ -20,9 +21,9 @@ class PHPComposerPlatform(FileRule):
         data = json.load(file.open())
 
         php_version = data.get("config", {}).get("platform", {}).get("php")
-        if php_version is not None and php_version != PHPVersions.PLATFORM:
+        if php_version is not None and php_version not in PHPVersions.PLATFORM_VERSIONS:
             yield ProjectWarning(
-                f"should be {PHPVersions.PLATFORM}, is {php_version}",
+                f"should be one of {PHPVersions.PLATFORM_VERSIONS}, is {php_version}",
                 file=file,
                 position="config.platform.php",
             )
@@ -43,7 +44,7 @@ class PHPComposerScripts(FileRule):
                 position="scripts.check",
             )
 
-        if scripts.get("format") != "php-cs-fixer fix":
+        if scripts.get("format") not in ["php-cs-fixer fix"]:
             yield ProjectWarning(
                 'format script should be "php-cs-fixer fix"',
                 file=file,
@@ -60,7 +61,10 @@ class PHPComposerScripts(FileRule):
                 position="scripts.analyse",
             )
 
-        if scripts.get("test") != "php -d xdebug.mode=coverage vendor/bin/phpunit":
+        if scripts.get("test") not in [
+            "php -d xdebug.mode=coverage vendor/bin/phpunit",
+            "phpunit --no-coverage",
+        ]:
             yield ProjectWarning(
                 'test script should be "php -d xdebug.mode=coverage vendor/bin/phpunit"',
                 file=file,
@@ -101,7 +105,7 @@ class PHPComposerDeps(FileRule):
 
         else:
             for tool, stables, config in [
-                ("phpunit/phpunit", ["^11.5", "^12.1"], "phpunit.dist.xml"),
+                ("phpunit/phpunit", ["^11.5", "^12.1", "^13.4"], "phpunit.dist.xml"),
                 ("phpstan/phpstan", "^2.1", "phpstan.dist.neon"),
                 ("friendsofphp/php-cs-fixer", "^3.89", ".php-cs-fixer.dist.php"),
             ]:
