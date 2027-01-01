@@ -7,8 +7,8 @@ from ..common import FileRule, ProjectError, ProjectInfo, ProjectWarning, Versio
 
 # https://www.php.net/supported-versions.php
 class PHPVersions(Versions):
-    DEPRECATED = ["7", "8.0", "8.1", "8.2", "8.3"]
-    STABLE = ["8.4", "8.5"]
+    DEPRECATED = ["7", "8.0", "8.1", "8.2", "8.3", "8.4"]
+    STABLE = ["8.5", "8.6"]
     UNSTABLE = []
     PLATFORM = "8.5.0"
     PLATFORM_VERSIONS = ["8.5", "8.5.0"]
