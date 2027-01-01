@@ -18,6 +18,7 @@ class GitCleanWorkingTree(Rule):
             result = subprocess.run(
                 ["git", "diff", "--exit-code"],
                 cwd=self.project.path,
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=10,
@@ -28,6 +29,7 @@ class GitCleanWorkingTree(Rule):
                 status_result = subprocess.run(
                     ["git", "status", "--porcelain"],
                     cwd=self.project.path,
+                    check=False,
                     capture_output=True,
                     text=True,
                     timeout=10,
@@ -59,5 +61,5 @@ class GitCleanWorkingTree(Rule):
             log.warning("Git command timed out")
         except FileNotFoundError:
             log.warning("Git command not found")
-        except Exception as e:
+        except OSError as e:
             log.warning(f"Error checking git status: {e}")

@@ -1,8 +1,8 @@
-import typing as t
 import tomllib
+import typing as t
 from pathlib import Path
 
-from ..common import ProjectInfo, ProjectWarning, FileRule, Versions
+from ..common import FileRule, ProjectInfo, ProjectWarning, Versions
 
 
 class PythonVersions(Versions):
@@ -62,9 +62,7 @@ class PyProject(FileRule):
             ["mypy", "ty"],
         ]
         for tool_choices in expected_deps:
-            if not any(
-                any(d.startswith(dep) for d in dev_deps) for dep in tool_choices
-            ):
+            if not any(any(d.startswith(dep) for d in dev_deps) for dep in tool_choices):
                 yield ProjectWarning(
                     f"dependency-groups.dev should contain one of {tool_choices}",
                     file=file,

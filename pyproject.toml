@@ -14,6 +14,7 @@ dev = [
     "ruff",
     "ty",
     "pytest",
+    "pytest-cov",
     "pytest-ruff",
     "pytest-ty",
 ]
@@ -22,13 +23,20 @@ dev = [
 py-modules = ["projectlint"]
 
 [tool.pytest.ini_options]
-addopts = "--ty --ruff --ruff-format"
+addopts = "--cov --cov-report term-missing --cov-fail-under 10 --ty --ruff --ruff-format"
+pythonpath = ["."]
 
 [tool.isort]
 profile = "black"
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+ignore = ["RUF012"]
+
+[tool.coverage.run]
+source = ["projectlint"]
 
 [tool.ty.src]
 include = ["projectlint/"]
